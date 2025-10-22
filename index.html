@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор размера изображения</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .calculator {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .main-title {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .author {
+            color: #666;
+            font-size: 14px;
+            font-style: italic;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f4e4;
+            border-radius: 4px;
+            border-left: 4px solid #4CAF50;
+        }
+        .info-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="header">
+            <h1 class="main-title">Калькулятор размера изображения</h1>
+            <div class="author">Лоскутникова зИСТУ-23</div>
+        </div>
+        
+        <div class="input-group">
+            <label>Ширина (пиксели):</label>
+            <input type="number" id="width" min="1" value="1920">
+        </div>
+        
+        <div class="input-group">
+            <label>Высота (пиксели):</label>
+            <input type="number" id="height" min="1" value="1080">
+        </div>
+        
+        <div class="input-group">
+            <label>Количество цветов:</label>
+            <input type="number" id="colors" min="2" value="16777216">
+            <div class="info-text">Введите любое число от 2 и выше</div>
+        </div>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function calculateBitsPerPixel(colors) {
+            // Вычисляем минимальное количество бит для представления заданного количества цветов
+            return Math.ceil(Math.log2(colors));
+        }
+
+        function formatFileSize(bytes) {
+            const units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ'];
+            let size = bytes;
+            let unitIndex = 0;
+            
+            while (size >= 1024 && unitIndex < units.length - 1) {
+                size /= 1024;
+                unitIndex++;
+            }
+            
+            return `${size.toFixed(2)} ${units[unitIndex]}`;
+        }
+
+        function calculateSize() {
+            // Получаем значения из формы
+            const width = parseInt(document.getElementById('width').value);
+            const height = parseInt(document.getElementById('height').value);
+            const colors = parseInt(document.getElementById('colors').value);
+            
+            // Проверка валидности ввода
+            if (isNaN(width) || isNaN(height) || width < 1 || height < 1) {
+                document.getElementById('result').innerHTML = 
+                    '<strong>Ошибка:</strong> Введите корректные значения ширины и высоты';
+                return;
+            }
+            
+            if (isNaN(colors) || colors < 2) {
+                document.getElementById('result').innerHTML = 
+                    '<strong>Ошибка:</strong> Количество цветов должно быть не менее 2';
+                return;
+            }
+            
+            // Вычисляем битность
+            const bitsPerPixel = calculateBitsPerPixel(colors);
+            
+            // Вычисляем размер в битах, байтах и производных
+            const totalPixels = width * height;
+            const sizeInBits = totalPixels * bitsPerPixel;
+            const sizeInBytes = sizeInBits / 8;
+            
+            // Форматируем результат
+            let result = `
+                <strong>Результаты расчёта:</strong><br>
+                Разрешение: ${width} × ${height} пикселей<br>
+                Всего пикселей: ${totalPixels.toLocaleString()}<br>
+                Количество цветов: ${colors.toLocaleString()}<br>
+                Глубина цвета: ${bitsPerPixel} бит/пиксель<br><br>
+                
+                <strong>Размер файла (несжатый):</strong><br>
+                ${sizeInBits.toLocaleString()} бит<br>
+                ${sizeInBytes.toLocaleString()} байт<br>
+                ${formatFileSize(sizeInBytes)}
+            `;
+            
+            document.getElementById('result').innerHTML = result;
+        }
+        
+        // Инициализация при загрузке страницы
+        window.onload = function() {
+            // Автоматический расчёт при изменении любых параметров
+            document.querySelectorAll('input').forEach(element => {
+                element.addEventListener('change', calculateSize);
+                element.addEventListener('input', calculateSize);
+            });
+            
+            calculateSize();
+        };
+    </script>
+</body>
+</html>
