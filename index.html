@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Калькулятор размера изображения</title>
+    <title>Калькулятор размера изображения А4</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            max-width: 500px;
+            max-width: 800px;
             margin: 50px auto;
             padding: 20px;
         }
@@ -18,7 +18,7 @@
         }
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
         }
         .main-title {
             color: #333;
@@ -26,8 +26,32 @@
         }
         .author {
             color: #666;
-            font-size: 14px;
+            fontSize: 14px;
             font-style: italic;
+        }
+        .variants {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .variant {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+        }
+        .variant-1 {
+            border-color: #4CAF50;
+        }
+        .variant-2 {
+            border-color: #2196F3;
+        }
+        .variant-title {
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #333;
         }
         .input-group {
             margin-bottom: 15px;
@@ -44,49 +68,102 @@
             border-radius: 4px;
             box-sizing: border-box;
         }
-        .result {
+        .info-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .results {
             margin-top: 20px;
             padding: 15px;
             background: #e7f4e4;
             border-radius: 4px;
             border-left: 4px solid #4CAF50;
         }
-        .info-text {
+        .comparison {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 4px;
+            border-left: 4px solid #2196F3;
+        }
+        .size-info {
             font-size: 12px;
             color: #666;
-            margin-top: 5px;
+            text-align: center;
+            margin-bottom: 10px;
         }
     </style>
 </head>
 <body>
     <div class="calculator">
         <div class="header">
-            <h1 class="main-title">Калькулятор размера изображения</h1>
+            <h1 class="main-title">Калькулятор размера изображения А4</h1>
             <div class="author">Лоскутникова зИСТУ-23</div>
         </div>
-        
-        <div class="input-group">
-            <label>Ширина (пиксели):</label>
-            <input type="number" id="width" min="1" value="1920">
+
+        <div class="size-info">
+            <strong>Размер А4:</strong> 210 × 297 мм (8.27 × 11.69 дюймов)
         </div>
         
-        <div class="input-group">
-            <label>Высота (пиксели):</label>
-            <input type="number" id="height" min="1" value="1080">
+        <div class="variants">
+            <div class="variant variant-1">
+                <div class="variant-title">Исходный вариант</div>
+                
+                <div class="input-group">
+                    <label>Разрешение (PPI):</label>
+                    <input type="number" id="ppi1" min="1" value="300">
+                    <div class="info-text">Пикселей на дюйм</div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Количество цветов:</label>
+                    <input type="number" id="colors1" min="2" value="16777216">
+                    <div class="info-text">Введите любое число от 2 и выше</div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Размер в пикселях:</label>
+                    <input type="text" id="pixels1" readonly>
+                </div>
+                
+                <div class="results" id="result1"></div>
+            </div>
+            
+            <div class="variant variant-2">
+                <div class="variant-title">Новый вариант</div>
+                
+                <div class="input-group">
+                    <label>Разрешение (PPI):</label>
+                    <input type="number" id="ppi2" min="1" value="150">
+                    <div class="info-text">Пикселей на дюйм</div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Количество цветов:</label>
+                    <input type="number" id="colors2" min="2" value="256">
+                    <div class="info-text">Введите любое число от 2 и выше</div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Размер в пикселях:</label>
+                    <input type="text" id="pixels2" readonly>
+                </div>
+                
+                <div class="results" id="result2"></div>
+            </div>
         </div>
         
-        <div class="input-group">
-            <label>Количество цветов:</label>
-            <input type="number" id="colors" min="2" value="16777216">
-            <div class="info-text">Введите любое число от 2 и выше</div>
-        </div>
-        
-        <div class="result" id="result"></div>
+        <div class="comparison" id="comparison"></div>
     </div>
 
     <script>
+        // Константы для размера А4
+        const A4_WIDTH_MM = 210;
+        const A4_HEIGHT_MM = 297;
+        const MM_TO_INCH = 25.4;
+
         function calculateBitsPerPixel(colors) {
-            // Вычисляем минимальное количество бит для представления заданного количества цветов
             return Math.ceil(Math.log2(colors));
         }
 
@@ -103,59 +180,111 @@
             return `${size.toFixed(2)} ${units[unitIndex]}`;
         }
 
-        function calculateSize() {
+        function calculatePixels(ppi) {
+            const widthInches = A4_WIDTH_MM / MM_TO_INCH;
+            const heightInches = A4_HEIGHT_MM / MM_TO_INCH;
+            
+            return {
+                width: Math.round(widthInches * ppi),
+                height: Math.round(heightInches * ppi)
+            };
+        }
+
+        function calculateVariant(ppi, colors, variantId) {
+            const pixels = calculatePixels(ppi);
+            const bitsPerPixel = calculateBitsPerPixel(colors);
+            
+            const totalPixels = pixels.width * pixels.height;
+            const sizeInBits = totalPixels * bitsPerPixel;
+            const sizeInBytes = sizeInBits / 8;
+            
+            // Обновляем поле с пикселями
+            document.getElementById(`pixels${variantId}`).value = `${pixels.width} × ${pixels.height}`;
+            
+            // Форматируем результат
+            return {
+                pixels: pixels,
+                bitsPerPixel: bitsPerPixel,
+                totalPixels: totalPixels,
+                sizeInBytes: sizeInBytes,
+                formatted: `
+                    <strong>Результаты:</strong><br>
+                    Разрешение: ${pixels.width} × ${pixels.height} пикселей<br>
+                    Количество цветов: ${colors.toLocaleString()}<br>
+                    Глубина цвета: ${bitsPerPixel} бит/пиксель<br>
+                    Размер файла: ${formatFileSize(sizeInBytes)}
+                `
+            };
+        }
+
+        function calculateComparison() {
             // Получаем значения из формы
-            const width = parseInt(document.getElementById('width').value);
-            const height = parseInt(document.getElementById('height').value);
-            const colors = parseInt(document.getElementById('colors').value);
+            const ppi1 = parseInt(document.getElementById('ppi1').value);
+            const colors1 = parseInt(document.getElementById('colors1').value);
+            const ppi2 = parseInt(document.getElementById('ppi2').value);
+            const colors2 = parseInt(document.getElementById('colors2').value);
             
             // Проверка валидности ввода
-            if (isNaN(width) || isNaN(height) || width < 1 || height < 1) {
-                document.getElementById('result').innerHTML = 
-                    '<strong>Ошибка:</strong> Введите корректные значения ширины и высоты';
+            if (isNaN(ppi1) || ppi1 < 1 || isNaN(ppi2) || ppi2 < 1) {
+                document.getElementById('comparison').innerHTML = 
+                    '<strong>Ошибка:</strong> Введите корректные значения PPI';
                 return;
             }
             
-            if (isNaN(colors) || colors < 2) {
-                document.getElementById('result').innerHTML = 
+            if (isNaN(colors1) || colors1 < 2 || isNaN(colors2) || colors2 < 2) {
+                document.getElementById('comparison').innerHTML = 
                     '<strong>Ошибка:</strong> Количество цветов должно быть не менее 2';
                 return;
             }
             
-            // Вычисляем битность
-            const bitsPerPixel = calculateBitsPerPixel(colors);
+            // Рассчитываем оба варианта
+            const result1 = calculateVariant(ppi1, colors1, 1);
+            const result2 = calculateVariant(ppi2, colors2, 2);
             
-            // Вычисляем размер в битах, байтах и производных
-            const totalPixels = width * height;
-            const sizeInBits = totalPixels * bitsPerPixel;
-            const sizeInBytes = sizeInBits / 8;
+            // Выводим результаты
+            document.getElementById('result1').innerHTML = result1.formatted;
+            document.getElementById('result2').innerHTML = result2.formatted;
             
-            // Форматируем результат
-            let result = `
-                <strong>Результаты расчёта:</strong><br>
-                Разрешение: ${width} × ${height} пикселей<br>
-                Всего пикселей: ${totalPixels.toLocaleString()}<br>
-                Количество цветов: ${colors.toLocaleString()}<br>
-                Глубина цвета: ${bitsPerPixel} бит/пиксель<br><br>
-                
-                <strong>Размер файла (несжатый):</strong><br>
-                ${sizeInBits.toLocaleString()} бит<br>
-                ${sizeInBytes.toLocaleString()} байт<br>
-                ${formatFileSize(sizeInBytes)}
+            // Рассчитываем разницу
+            const sizeDifference = result2.sizeInBytes - result1.sizeInBytes;
+            const differencePercent = (sizeDifference / result1.sizeInBytes) * 100;
+            
+            // Форматируем сравнение
+            let comparisonText = `
+                <strong>Сравнение вариантов:</strong><br>
+                Разница в размере: ${formatFileSize(Math.abs(sizeDifference))} 
+                (${differencePercent.toFixed(1)}%)<br>
             `;
             
-            document.getElementById('result').innerHTML = result;
+            if (sizeDifference > 0) {
+                comparisonText += `<strong>Новый вариант больше на ${formatFileSize(sizeDifference)}</strong>`;
+            } else if (sizeDifference < 0) {
+                comparisonText += `<strong>Новый вариант меньше на ${formatFileSize(Math.abs(sizeDifference))}</strong>`;
+            } else {
+                comparisonText += `<strong>Размеры одинаковы</strong>`;
+            }
+            
+            comparisonText += `<br><br>
+                <strong>Детализация:</strong><br>
+                Исходный вариант: ${formatFileSize(result1.sizeInBytes)}<br>
+                Новый вариант: ${formatFileSize(result2.sizeInBytes)}<br>
+                Разница: ${formatFileSize(Math.abs(sizeDifference))}
+            `;
+            
+            document.getElementById('comparison').innerHTML = comparisonText;
         }
         
         // Инициализация при загрузке страницы
         window.onload = function() {
             // Автоматический расчёт при изменении любых параметров
             document.querySelectorAll('input').forEach(element => {
-                element.addEventListener('change', calculateSize);
-                element.addEventListener('input', calculateSize);
+                if (!element.readOnly) {
+                    element.addEventListener('change', calculateComparison);
+                    element.addEventListener('input', calculateComparison);
+                }
             });
             
-            calculateSize();
+            calculateComparison();
         };
     </script>
 </body>
